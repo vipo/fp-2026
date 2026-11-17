@@ -1,6 +1,6 @@
 {-# LANGUAGE InstanceSigs #-}
 
-module Lessons.Lesson08 where
+module Lessons.Lesson08 (char, digit, empty, Parser (..)) where
 
 import Control.Applicative
 import Data.Char
