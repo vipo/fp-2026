@@ -23,11 +23,13 @@ library
                         Lessons.Lesson10
                         Lessons.Lesson11
                         Lessons.Lesson12
+                        Lessons.Lesson13
     build-depends:      base ^>=4.20.2.0,
                         aeson,
                         containers,
                         deepseq,
                         directory,
+                        free,
                         http-types,
                         scotty,
                         stm,

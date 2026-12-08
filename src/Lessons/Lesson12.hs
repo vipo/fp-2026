@@ -17,7 +17,8 @@ import Web.Scotty.Trans (ActionT, ScottyT, body, defaultOptions, get, json, post
 type Table = [M.Map String String]
 
 data Config = Config
-  { tables :: TVar (M.Map String Table)
+  { tables :: TVar (M.Map String Table),
+    counter :: TVar Integer
   }
 
 type ConfigReader = ReaderT Config IO
@@ -55,9 +56,14 @@ query =
 insertTx :: Config -> [(String, String)] -> String -> STM ()
 insertTx c vls tbl = do
   tbls <- readTVar (tables c)
+  nextId <- readTVar (counter c)
+  writeTVar (counter c) $ nextId + 1
+  case L.lookup "id" vls of
+    Nothing -> return ()
+    Just v -> if 'x' : (show nextId) == v then retry else return ()
   let updated = case M.lookup tbl tbls of
-        Nothing -> [M.fromList vls]
-        Just rows -> (M.fromList vls) : rows
+        Nothing -> [M.fromList (vls ++ [("id", show nextId)])]
+        Just rows -> (M.fromList (vls ++ [("id", show nextId)])) : rows
   writeTVar (tables c) (M.insert tbl updated tbls)
 
 execute :: Query -> Config -> App ()
@@ -92,5 +98,6 @@ main = do
             ]
           )
         ]
-  let runIO m = runReaderT m $ Config t
+  c <- newTVarIO 0
+  let runIO m = runReaderT m $ Config t c
   scottyOptsT defaultOptions runIO application
