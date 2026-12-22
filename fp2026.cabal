@@ -25,6 +25,7 @@ library
                         Lessons.Lesson12
                         Lessons.Lesson13
                         Lessons.Lesson14
+                        Lessons.Lesson15
     build-depends:      base ^>=4.20.2.0,
                         aeson,
                         containers,
